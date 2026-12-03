@@ -9,7 +9,6 @@ hypotheses ranked by evidence support and falsifiability, synthesizes executable
 research plans, and produces reproducibility bundles that anyone can independently
 verify — while never claiming an experiment ran when it did not.
 
-[![CI](https://github.com/yry1816186-pixel/FAR-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yry1816186-pixel/FAR-Lab/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%E2%89%A5%2024-brightgreen.svg)](https://nodejs.org/)
 [![Runtime deps: zod only](https://img.shields.io/badge/runtime%20deps-zod%20only-informational.svg)](#dependencies)
