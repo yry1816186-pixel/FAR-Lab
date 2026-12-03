@@ -295,7 +295,7 @@ jobs:
           package-manager-cache: false
       - name: Reject high/critical production dependency advisories
         working-directory: ${{ matrix.directory }}
-        run: npm audit --package-lock-only --omit=dev --audit-level=high --registry=https://registry.npmjs.org
+        run: node "$GITHUB_WORKSPACE/scripts/audit-gate.mjs"
 
   # Multi-language SAST is intentionally independent of build/test jobs. The
   # repository contains real product code in TS/JS, Python and Rust, plus the
