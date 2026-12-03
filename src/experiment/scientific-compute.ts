@@ -13,6 +13,19 @@ import { ScientificComputeRequest, type ScientificComputeRequest as ScientificCo
  */
 let shared: Sidecar | null = null;
 
+/** Drop the process-scoped sidecar. Used by shutdown and by tests that need a
+ *  clean slate between cases (module state would otherwise leak across them). */
+export const closeSharedSidecar = (): void => {
+  if (shared !== null) {
+    try {
+      shared.close();
+    } catch {
+      // already gone
+    }
+    shared = null;
+  }
+};
+
 /** Cold-start budget for the first call after a fresh process spawn. Kept under
  *  the suite's 120 s per-test timeout so a genuine hang is reported by the
  *  sidecar call, not by vitest. */
