@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { executeScientificCompute } from '../src/experiment/scientific-compute.js';
+import { closeSharedSidecar, executeScientificCompute } from '../src/experiment/scientific-compute.js';
 import * as python from '../src/experiment/python.js';
 import type { Sidecar, SidecarCallResult, SidecarEnvInfo } from '../src/experiment/python.js';
 import { wireScientificTools } from '../src/agent/capabilities/scientific-tools.js';
@@ -30,6 +30,9 @@ const makeSidecar = () => ({
 });
 
 afterEach(() => {
+  // The sidecar is process-scoped now; without this the mocked instance from one
+  // case would be reused by the next (module state, not per-test state).
+  closeSharedSidecar();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -173,9 +176,31 @@ describe('scientific tool cancellation and provenance', () => {
         expect(put).toHaveBeenCalledTimes(3);
       }
       if (abortAt === 1) expect(factory).not.toHaveBeenCalled();
-      else expect(sidecar.close).toHaveBeenCalledOnce();
+      // A completed computation leaves the process-scoped sidecar running so the
+      // next request does not pay cold start again.
+      else expect(sidecar.close).not.toHaveBeenCalled();
     } finally {
       database.close();
     }
+  });
+});
+
+describe('scientific sidecar reuse', () => {
+  it('spawns one sidecar for consecutive computations instead of one per call', async () => {
+    const sidecar = makeSidecar();
+    const factory = vi.spyOn(python, 'createSidecar').mockReturnValue(sidecar);
+    await executeScientificCompute(request);
+    await executeScientificCompute(request);
+    expect(factory).toHaveBeenCalledTimes(1);
+    expect(sidecar.close).not.toHaveBeenCalled();
+  });
+
+  it('drops the process when a call fails so the next request respawns', async () => {
+    const failing = makeSidecar();
+    failing.call.mockResolvedValue({ ok: false, error: { message: 'boom' } });
+    const factory = vi.spyOn(python, 'createSidecar').mockReturnValue(failing);
+    await expect(executeScientificCompute(request)).rejects.toThrow('boom');
+    expect(failing.close).toHaveBeenCalledOnce();
+    expect(factory).toHaveBeenCalledTimes(1);
   });
 });

@@ -330,9 +330,10 @@
     ]
   },
   "src/pipeline/stages/plan.ts::PLAN_SYSTEM_PROMPT[18]": {
-    "intent": "e_value_accumulation banned (no estimator)",
+    "intent": "e_value_accumulation allowed only under bounded accuracy rows + a declared threshold; the estimator now exists (src/domain/campaign.ts CROSS_UNIT_POLICY_OPTIONS, src/app/campaign-driver.ts combinedEValue), so the former 'no estimator implemented' ban is obsolete",
     "anchors": [
-      "no e-value estimator"
+      "anytime-valid e-process",
+      "declared threshold"
     ]
   },
   "src/pipeline/stages/plan.ts::PLAN_SYSTEM_PROMPT[19]": {

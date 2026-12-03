@@ -64,4 +64,38 @@ describe('staleDistFiles (D-031 dist-freshness guard)', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it('honours tsconfig exclude — a parked, never-compiled source tree is not "missing in dist"', () => {
+    const root = makeRoot();
+    try {
+      mkdirSync(join(root, 'src', 'parked'), { recursive: true });
+      mkdirSync(join(root, 'dist'), { recursive: true });
+      writeFileSync(
+        join(root, 'tsconfig.json'),
+        JSON.stringify({ include: ['src/**/*.ts'], exclude: ['src/parked'] }),
+      );
+      writeFileSync(join(root, 'src', 'kept.ts'), 'x');
+      writeFileSync(join(root, 'dist', 'kept.js'), 'x');
+      utimesSync(join(root, 'dist', 'kept.js'), new Date('2030-01-01'), new Date('2030-01-01'));
+      writeFileSync(join(root, 'src', 'parked', 'client.ts'), 'x');
+      expect(staleDistFiles(root)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('parses a tsconfig with comments and trailing commas (JSONC) without silently ignoring excludes', () => {
+    const root = makeRoot();
+    try {
+      mkdirSync(join(root, 'src', 'parked'), { recursive: true });
+      writeFileSync(
+        join(root, 'tsconfig.json'),
+        '{\n  // parked until the backend decision lands\n  "compilerOptions": { "strict": true, },\n  "exclude": ["src/parked",],\n}\n',
+      );
+      writeFileSync(join(root, 'src', 'parked', 'thing.ts'), 'x');
+      expect(staleDistFiles(root)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
