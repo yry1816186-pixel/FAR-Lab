@@ -11,7 +11,7 @@ import { join, relative, resolve, sep } from 'node:path';
  *
  * Scope follows tsconfig.json `exclude`: a source file the compiler is told not to build
  * has no dist counterpart to be stale against, so expecting one would report a permanent
- * false positive (e.g. src/supabase, parked and never imported).
+ * false positive (a parked tree that is never imported).
  */
 const tsconfigExcludedDirs = (root: string): string[] => {
   try {
