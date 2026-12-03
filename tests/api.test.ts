@@ -522,7 +522,9 @@ describe('POST /api/v1/science/compute', () => {
       operation: 'bayesian_beta_binomial',
       input: { priorAlpha: 1, priorBeta: 1, successes: 8, trials: 10 },
     });
-    expect(response.status).toBe(200);
+    // The route maps any sidecar failure to 400, so a bare status assertion says
+    // nothing about why. Carry the body into the failure message.
+    expect(response.status, `compute failed: ${JSON.stringify(response.body).slice(0, 500)}`).toBe(200);
     expect(response.body.operation).toBe('bayesian_beta_binomial');
     expect(response.body.result.provenance).toBe('COMPUTED');
     expect(response.body.result.mean).toBeCloseTo(0.75, 10);
