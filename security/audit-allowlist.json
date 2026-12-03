@@ -1,0 +1,11 @@
+{
+  "$comment": "Per-advisory waivers for scripts/audit-gate.mjs. Every entry needs a package, an advisory id, a rationale of at least 40 characters, and an expiry date. Expired entries fail the build on purpose: a waiver must be re-decided, never inherited.",
+  "waivers": [
+    {
+      "package": "zod",
+      "advisory": "GHSA-mrhx-c7xc-m3w5",
+      "expires": "2027-02-28",
+      "rationale": "CVE-2023-54404 requires a network-reachable endpoint that validates an unbounded array and accumulates one issue object per failing element. FAR-Lab's HTTP server binds 127.0.0.1 by default, rejects non-loopback Host headers, and caps request bodies at 1 MB before any parsing, so the amplification is bounded and not remotely reachable in the shipped configuration. The patch exists only in zod 4.6.6; the v3 to v4 migration is tracked as its own change and must land before this waiver expires."
+    }
+  ]
+}
