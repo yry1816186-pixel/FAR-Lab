@@ -34,7 +34,7 @@ verify — while never claiming an experiment ran when it did not.
 - [Configuration](#configuration)
 - [Project structure](#project-structure)
 - [Testing](#testing)
-- [Verifying a release](#verifying-a-release)
+- [Release status](#release-status)
 - [Docs & community](#docs--community)
 - [License](#license)
 
@@ -361,17 +361,29 @@ npm run lint
 ```
 
 - **Runner:** Vitest 3 with a `forks` pool.
-- **Coverage:** 264 test files spanning domain schemas, pipeline stages,
+- **Coverage:** 288 test files spanning domain schemas, pipeline stages,
   providers, sources, agent kernel, memory, lineage, experiments, API endpoints,
   CLI commands, and regression guards.
 - Tests are offline by design; a test that would need a live route fails there
   exactly as it would locally.
 
-## Verifying a release
+## Release status
 
-Published releases ship a `.tar.gz` source archive, a content manifest, a CycloneDX
-SBOM, `SHA256SUMS`, and two Sigstore verification bundles. Verify signed checksums,
-covered files, and archive provenance before extracting:
+**No public release has been published yet.** The release pipeline is built —
+`scripts/build-release-artifacts.mjs` produces a source archive, a content manifest,
+a CycloneDX SBOM, `SHA256SUMS` and Sigstore attestations, and
+`scripts/verify-release-artifacts.mjs` checks a downloaded archive byte-for-byte
+against the manifest — but nothing has been signed and published, so there is
+nothing to verify against today.
+
+Until the first release is cut, build from a commit you have reviewed:
+
+```bash
+git clone https://github.com/yry1816186-pixel/FAR-Lab.git
+cd FAR-Lab && git checkout <commit> && npm install && npm run build
+```
+
+When a release does exist, verifying it will look like this:
 
 ```bash
 cd /path/to/downloaded-release
@@ -379,7 +391,6 @@ gh attestation verify SHA256SUMS --repo yry1816186-pixel/FAR-Lab
 sha256sum --check SHA256SUMS
 gh attestation verify /path/to/farlab-public-<version>+<commit>.tar.gz \
   --repo yry1816186-pixel/FAR-Lab
-# From a trusted checkout, additionally match every archive payload byte to the manifest:
 node scripts/verify-release-artifacts.mjs /path/to/downloaded-release
 ```
 
