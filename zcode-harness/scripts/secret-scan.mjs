@@ -6,7 +6,10 @@ import path from 'node:path';
 import process from 'node:process';
 
 const root = process.cwd();
-const EXCLUDE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.cache', 'tmp', '.tmp', '.playwright-mcp', 'clones', 'staging', '.far-run']);
+// Installed third-party code is excluded on purpose: scanning site-packages only
+// produces false positives (a package's own `sanitize_tokens.py` trips the
+// jwt-like heuristic), and no credential of ours can live in a dependency tree.
+const EXCLUDE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.cache', 'tmp', '.tmp', '.playwright-mcp', 'clones', 'staging', '.far-run', '.venv', 'venv', 'site-packages', '__pycache__', '.mypy_cache', '.pytest_cache', '.ruff_cache']);
 const EXCLUDE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.zip', '.gz', '.woff', '.woff2', '.ttf', '.mp4', '.mov', '.db', '.sqlite', '.pyc', '.exe', '.dll']);
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
