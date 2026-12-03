@@ -72,15 +72,18 @@ const collectAdvisories = (report) => {
   if (vulns && typeof vulns === 'object') {
     for (const [pkg, info] of Object.entries(vulns)) {
       if (!BLOCKING.has(info.severity)) continue;
+      const objects = (info.via ?? []).filter((v) => v && typeof v === 'object');
+      // `via` with only string entries marks a package that merely *depends on* a
+      // vulnerable one. The advisory is already reported against that child, so
+      // emitting it here would double-report and demand a second waiver for the
+      // same defect.
+      if (objects.length === 0) continue;
       const ids = [];
-      for (const via of info.via ?? []) {
-        if (via && typeof via === 'object' && typeof via.url === 'string') {
-          const m = via.url.match(/GHSA-[a-z0-9-]+/i);
-          ids.push(m ? m[0] : via.title ?? 'unknown');
-        }
+      for (const via of objects) {
+        const m = typeof via.url === 'string' ? via.url.match(/GHSA-[a-z0-9-]+/i) : null;
+        ids.push(m ? m[0] : via.title ?? 'unknown');
       }
-      // Transitive-only entries carry no `via` objects; still block them by package.
-      found.push({ pkg, severity: info.severity, range: info.range ?? '', ids: ids.length ? ids : ['(no advisory id)'] });
+      found.push({ pkg, severity: info.severity, range: info.range ?? '', ids });
     }
   }
   const legacy = report.advisories;
